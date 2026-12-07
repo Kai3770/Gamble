@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pleite & Partner</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎰</text></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ============ Beitreten ============ -->
+<div id="join" class="overlay show">
+  <div class="panel join-panel">
+    <div class="logo-big">🎰</div>
+    <h1 class="title">Pleite <span>&</span> Partner</h1>
+    <p class="tagline">Ein Konto. Ein Schuldenberg. Null Plan.</p>
+    <input id="nameIn" placeholder="Dein Name" maxlength="20" autocomplete="off">
+    <button class="btn gold big" id="joinBtn">Mitspielen</button>
+  </div>
+</div>
+
+<!-- ============ Lobby ============ -->
+<div id="lobby" class="overlay">
+  <div class="panel lobby-panel">
+    <h1 class="title">Pleite <span>&</span> Partner</h1>
+    <p class="tagline">Wartet, bis alle da sind. Die Schulden wachsen mit jedem Mitspieler.</p>
+    <div class="lobby-grid">
+      <div>
+        <h3>👥 Im Team</h3>
+        <ul id="lobbyPlayers" class="lobby-players"></ul>
+      </div>
+      <div>
+        <h3>📋 So läuft's</h3>
+        <ul class="rules">
+          <li>Ihr teilt euch <b>ein Konto</b> und <b>einen Schuldenberg</b>.</li>
+          <li>Jeden Abend will die Bank eine <b>Rate</b>, danach kommen Zinsen drauf.</li>
+          <li>Am <b>letzten Tag</b> ist die <b>komplette Restschuld</b> fällig.</li>
+          <li>Jeder hat pro Tag nur ein paar <b>Spielzüge</b>, und das Tischlimit liegt bei 25 % vom Konto.</li>
+          <li>Ohne Hilfe gewinnt auf Dauer das Casino. Im <b>Schwarzmarkt</b> gibt es Perks, die das Blatt wenden.</li>
+          <li>Ein Tag endet, wenn alle auf <b>😴 Tag beenden</b> drücken.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="lobby-preview" id="lobbyPreview"></div>
+    <button class="btn gold big" id="startBtn">🎬 Spiel starten</button>
+  </div>
+</div>
+
+<!-- ============ Tagesbericht ============ -->
+<div id="dayOverlay" class="overlay">
+  <div class="panel day-panel">
+    <div class="moon">🌙</div>
+    <h2 id="dayTitle"></h2>
+    <div id="dayBody"></div>
+    <button class="btn gold" id="dayClose">Weiter zocken ☀️</button>
+  </div>
+</div>
+
+<!-- ============ Spielende ============ -->
+<div id="over" class="overlay">
+  <div class="panel over-panel">
+    <div class="over-icon" id="overIcon"></div>
+    <h1 id="overTitle"></h1>
+    <p id="overText"></p>
+    <div id="overStats"></div>
+    <button class="btn gold big" id="restartBtn">🔄 Revanche</button>
+  </div>
+</div>
+
+<!-- ============ Hauptbildschirm ============ -->
+<header class="topbar">
+  <div class="brand">🎰 <span>Pleite</span> & Partner</div>
+  <div class="stats">
+    <div class="stat bank"><small>Gemeinsames Konto</small><b id="bank">–</b></div>
+    <div class="stat debt">
+      <small>Schulden</small><b id="debt">–</b>
+      <div class="debtbar"><div id="debtFill"></div></div>
+    </div>
+    <div class="stat due"><small id="dueLabel">Heute fällig</small><b id="due">–</b></div>
+    <div class="stat"><small>Tag</small><div class="days" id="days"></div></div>
+    <div class="stat small"><small>Zinsen</small><b id="interest">–</b></div>
+  </div>
+</header>
+
+<div class="actionbar">
+  <div class="betbox">
+    <label>Einsatz</label>
+    <input id="bet" type="number" value="200" min="1">
+    <div class="chips">
+      <button class="chip" data-bet="100">100</button>
+      <button class="chip" data-bet="500">500</button>
+      <button class="chip" data-bet="1000">1K</button>
+      <button class="chip" data-frac="0.5">½</button>
+      <button class="chip max" data-frac="1">MAX</button>
+    </div>
+    <span class="cap" id="cap"></span>
+  </div>
+  <div class="moves"><span id="actions">–</span><small>Züge übrig</small></div>
+  <div class="buttons">
+    <button class="btn" id="jobBtn">💼 Arbeiten</button>
+    <div class="repay">
+      <input id="repayAmt" type="number" placeholder="Betrag">
+      <button class="btn green" id="repayBtn">💸 Tilgen</button>
+    </div>
+    <button class="btn red" id="loanBtn">🦈 Kredithai</button>
+    <button class="btn gold" id="readyBtn">😴 Tag beenden</button>
+  </div>
+</div>
+
+<main>
+  <section class="games">
+
+    <!-- Rakete -->
+    <article class="game wide" id="g-rocket">
+      <header><h3>🚀 Rakete</h3><span class="hint">Steig aus, bevor sie explodiert</span></header>
+      <div class="stage rocket-stage"><canvas id="rocketCanvas"></canvas></div>
+      <div class="controls">
+        <label class="mini">Auto-Ausstieg <input id="rocketAuto" type="number" step="0.1" min="1.01" placeholder="aus"></label>
+        <button class="btn gold" id="rocketStart">🚀 Starten</button>
+        <button class="btn green huge" id="rocketCash" disabled>💰 AUSSTEIGEN</button>
+      </div>
+      <div class="out" id="out-rocket"></div>
+    </article>
+
+    <!-- Blackjack -->
+    <article class="game wide" id="g-blackjack">
+      <header><h3>🃏 Blackjack</h3><span class="hint">Bank zieht bis 17 · Blackjack zahlt 3:2</span></header>
+      <div class="stage felt">
+        <div class="bj-row"><span class="bj-label">Bank <b id="bjDv"></b></span><div class="hand" id="bjDealer"></div></div>
+        <div class="bj-row"><span class="bj-label">Du <b id="bjPv"></b></span><div class="hand" id="bjPlayer"></div></div>
+      </div>
+      <div class="controls">
+        <button class="btn gold" id="bjDeal">Geben</button>
+        <button class="btn" id="bjHit" disabled>Karte</button>
+        <button class="btn" id="bjStand" disabled>Halten</button>
+        <button class="btn" id="bjDouble" disabled>Verdoppeln</button>
+      </div>
+      <div class="out" id="out-blackjack"></div>
+    </article>
+
+    <!-- Roulette -->
+    <article class="game" id="g-roulette">
+      <header><h3>🎡 Roulette</h3><span class="hint">Farbe x2 · Zahl x36</span></header>
+      <div class="stage felt center">
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <div class="wheel" id="wheel"></div>
+          <div class="wheel-center" id="wheelCenter">?</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn redchip" data-rou="rot">Rot</button>
+        <button class="btn blackchip" data-rou="schwarz">Schwarz</button>
+        <button class="btn" data-rou="gerade">Gerade</button>
+        <button class="btn" data-rou="ungerade">Ungerade</button>
+      </div>
+      <div class="controls">
+        <input id="rouNum" type="number" min="0" max="36" placeholder="0–36">
+        <button class="btn" id="rouNumBtn">Auf Zahl</button>
+      </div>
+      <div class="out" id="out-roulette"></div>
+    </article>
+
+    <!-- Slots -->
+    <article class="game" id="g-slots">
+      <header><h3>🎰 Slots</h3><span class="hint" id="slotHint">7️⃣7️⃣7️⃣ x600</span></header>
+      <div class="stage slots-stage center">
+        <div class="machine">
+          <div class="reels"><div class="reel">🍒</div><div class="reel">🔔</div><div class="reel">7️⃣</div></div>
+        </div>
+      </div>
+      <div class="paytable">🍒x6 · 🍋x10 · 🔔x25 · 💎x80 · 7️⃣x600 · zwei 7️⃣ x5</div>
+      <div class="controls"><button class="btn gold" id="slotBtn">🎰 Hebel ziehen</button></div>
+      <div class="out" id="out-slots"></div>
+    </article>
+
+    <!-- Würfel -->
+    <article class="game" id="g-dice">
+      <header><h3>🎲 Würfel</h3><span class="hint">Tief/Hoch x2,3 · Sieben x5,75</span></header>
+      <div class="stage felt center"><div class="dice"><div class="die" id="die1"></div><div class="die" id="die2"></div></div><div class="dice-sum" id="diceSum"></div></div>
+      <div class="controls">
+        <button class="btn" data-dice="tief">Tief (2–6)</button>
+        <button class="btn gold" data-dice="sieben">Sieben</button>
+        <button class="btn" data-dice="hoch">Hoch (8–12)</button>
+      </div>
+      <div class="out" id="out-dice"></div>
+    </article>
+
+    <!-- Münze -->
+    <article class="game" id="g-coin">
+      <header><h3>🪙 Münzwurf</h3><span class="hint" id="coinHint">48 % · zahlt x2</span></header>
+      <div class="stage felt center">
+        <div class="coin-wrap"><div class="coin" id="coin"><div class="face front">👑</div><div class="face back">€</div></div></div>
+      </div>
+      <div class="controls">
+        <button class="btn" data-coin="kopf">👑 Kopf</button>
+        <button class="btn" data-coin="zahl">€ Zahl</button>
+      </div>
+      <div class="out" id="out-coin"></div>
+    </article>
+  </section>
+
+  <aside class="side">
+    <section class="box">
+      <h3>👥 Team</h3>
+      <table id="players"></table>
+    </section>
+    <section class="box">
+      <h3>🕶️ Schwarzmarkt</h3>
+      <div id="shop" class="shop"></div>
+    </section>
+    <section class="box logbox">
+      <h3>📜 Was passiert</h3>
+      <div id="log"></div>
+      <div class="chat"><input id="chatIn" placeholder="Nachricht…" maxlength="200"><button class="btn" id="chatBtn">➤</button></div>
+    </section>
+  </aside>
+</main>
+
+<div id="toasts"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
