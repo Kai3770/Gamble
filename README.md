@@ -1,3 +1,16 @@
+# 🎲 Gamble – Spiele fürs Firmennetz
+
+Zwei Multiplayer-Spiele, nur mit Python-Standardbibliothek. Gespielt wird im Browser.
+
+| Spiel | Start | Port |
+|---|---|---|
+| 🎰 **Pleite & Partner** – Koop-Casino gegen den Schuldenberg | `python3 pleite_und_partner.py` | 8080 |
+| 🤠 **Lügenbaron** – Bluff-Kartenspiel mit Revolver-Roulette | `python3 luegenbaron/luegenbaron.py` | 8081 |
+
+Beide können gleichzeitig laufen.
+
+---
+
 # 🎰 Pleite & Partner
 
 Ein Koop-Casino-Spiel fürs lokale Netzwerk. Ihr teilt euch **ein Konto** und **einen Schuldenberg**. Schafft ihr es, alles abzubezahlen, bevor das Inkasso klingelt?
@@ -48,3 +61,32 @@ Alle Zahlen (Schulden, Zinsen, Perk-Preise …) stehen oben in `pleite_und_partn
 
 - `pleite_und_partner.py` – Server und Spiellogik
 - `static/` – Oberfläche (HTML, CSS, JS)
+
+---
+
+# 🤠 Lügenbaron
+
+Ein Bluff-Kartenspiel im Wildwest-Saloon für 2–6 Spieler.
+
+```
+python3 luegenbaron/luegenbaron.py        # Port 8081
+```
+
+## Regeln
+
+1. Jeder bekommt 5 Karten: ⭐ Sterne, 🌙 Monde, ☀️ Sonnen und ein paar 🃏 Joker.
+2. Jede Runde gibt es eine **Tischkarte**.
+3. Wer dran ist, legt **1–3 Karten verdeckt** und behauptet, es seien Tischkarten. **Joker passen immer.**
+4. Der Nächste legt selbst oder ruft **„LÜGNER!“**. Dann wird aufgedeckt.
+5. Wer falsch lag, muss **den Revolver ziehen**: 6 Kammern, 1 Kugel. Die Chance steigt mit jedem Schuss.
+6. Wer keine Karten mehr hat, kann nur noch zweifeln.
+7. Der Letzte am Tisch ist der **Lügenbaron**.
+
+## Details
+
+- 30 Sekunden pro Zug, danach spielt der Wirt eine zufällige Karte für dich.
+- Tastatur: **Enter** = Karten legen, **L** = Lügner!
+- Animationen: fliegende Karten, LÜGNER-Stempel, Aufdecken mit 3D-Flip, Revolver-Szene mit drehender Trommel, Mündungsfeuer und Bildschirmwackeln.
+- Sound wird direkt im Browser erzeugt, es braucht keine Audiodateien (🔊 oben rechts).
+- Jeder Spieler bekommt beim Beitreten ein geheimes Token, damit niemand fremde Karten abfragen kann.
+- Wer nach Partiebeginn dazukommt, schaut zu und spielt ab der nächsten Partie mit.

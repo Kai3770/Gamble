@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lügenbaron</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤠</text></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="shake">
+
+<!-- ============ Beitreten ============ -->
+<div id="join" class="overlay show">
+  <div class="poster">
+    <div class="wanted">GESUCHT</div>
+    <h1 class="title">Lügenbaron</h1>
+    <p class="sub">Bluffen · Zweifeln · Abdrücken</p>
+    <input id="nameIn" placeholder="Dein Name" maxlength="16" autocomplete="off">
+    <div class="avatar-pick" id="avatarPick"></div>
+    <button class="btn brass big" id="joinBtn">Saloon betreten</button>
+  </div>
+</div>
+
+<!-- ============ Lobby ============ -->
+<div id="lobby" class="overlay">
+  <div class="poster wide">
+    <h1 class="title small">Lügenbaron</h1>
+    <div class="lobby-grid">
+      <div>
+        <h3>🪑 Am Tisch <span id="lobbyCount"></span></h3>
+        <ul id="lobbyList" class="lobby-list"></ul>
+        <div class="avatar-pick compact" id="avatarPick2"></div>
+      </div>
+      <div class="rules">
+        <h3>📜 Hausregeln</h3>
+        <ol>
+          <li>Jeder bekommt <b>5 Karten</b>: ⭐ Sterne, 🌙 Monde, ☀️ Sonnen und ein paar 🃏 Joker.</li>
+          <li>Jede Runde gibt es eine <b>Tischkarte</b>.</li>
+          <li>Wenn du dran bist, legst du <b>1–3 Karten verdeckt</b> ab und behauptest, es seien Tischkarten. <b>Joker passen immer.</b></li>
+          <li>Der Nächste legt selbst – oder ruft <b>„LÜGNER!“</b>.</li>
+          <li>Die Karten werden aufgedeckt. Wer falsch lag, muss <b>den Revolver ziehen</b>: 6 Kammern, 1 Kugel.</li>
+          <li>Keine Karten mehr? Dann kannst du nur noch zweifeln.</li>
+          <li>Der Letzte am Tisch ist der <b>Lügenbaron</b>.</li>
+        </ol>
+      </div>
+    </div>
+    <button class="btn brass big" id="startBtn">🥃 Partie starten</button>
+    <p class="hint" id="lobbyHint"></p>
+  </div>
+</div>
+
+<!-- ============ Revolver-Szene ============ -->
+<div id="gun" class="overlay gun-overlay">
+  <div class="gun-scene">
+    <div class="gun-title" id="gunTitle"></div>
+    <div class="gun-stage">
+      <div class="victim" id="victim">🤠</div>
+      <svg class="revolver" id="revolver" viewBox="0 0 420 220" aria-hidden="true">
+        <defs>
+          <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d9dde3"/><stop offset=".45" stop-color="#8a929c"/><stop offset="1" stop-color="#3b4048"/>
+          </linearGradient>
+          <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#9a5a2a"/><stop offset="1" stop-color="#4a2510"/>
+          </linearGradient>
+          <clipPath id="cylClip"><rect x="208" y="54" width="86" height="58" rx="10"/></clipPath>
+        </defs>
+        <!-- Lauf -->
+        <rect x="20" y="62" width="190" height="26" rx="4" fill="url(#steel)"/>
+        <rect x="20" y="56" width="16" height="8" fill="#5b616b"/>
+        <rect x="40" y="88" width="150" height="12" rx="3" fill="#6b727c"/>
+        <!-- Rahmen -->
+        <path d="M200 50 H300 L320 70 V110 H200 Z" fill="url(#steel)"/>
+        <!-- Trommel -->
+        <g clip-path="url(#cylClip)">
+          <rect x="208" y="54" width="86" height="58" fill="url(#steel)"/>
+          <g class="cylinder" id="cylinder">
+            <rect x="208" y="36" width="86" height="6" fill="#2a2e35" opacity=".75"/>
+            <rect x="208" y="54" width="86" height="6" fill="#2a2e35" opacity=".75"/>
+            <rect x="208" y="72" width="86" height="6" fill="#2a2e35" opacity=".75"/>
+            <rect x="208" y="90" width="86" height="6" fill="#2a2e35" opacity=".75"/>
+            <rect x="208" y="108" width="86" height="6" fill="#2a2e35" opacity=".75"/>
+            <rect x="208" y="126" width="86" height="6" fill="#2a2e35" opacity=".75"/>
+          </g>
+        </g>
+        <!-- Hahn -->
+        <path class="hammer" id="hammer" d="M300 52 L322 30 L332 36 L314 58 Z" fill="#4a5059"/>
+        <!-- Abzug -->
+        <path d="M262 110 Q262 150 300 150 Q318 150 320 132" stroke="#4a5059" stroke-width="7" fill="none"/>
+        <path d="M282 112 Q284 132 296 136" stroke="#2a2e35" stroke-width="6" fill="none"/>
+        <!-- Griff -->
+        <path d="M300 104 L330 104 Q360 160 352 206 L312 210 Q300 160 300 104 Z" fill="url(#wood)"/>
+        <circle cx="330" cy="150" r="5" fill="#d1a74a"/>
+        <!-- Mündungsfeuer -->
+        <g class="flash" id="muzzle">
+          <polygon points="20,75 -40,40 -10,70 -70,75 -10,82 -40,112" fill="#ffd64d"/>
+          <polygon points="20,75 -20,55 -5,72 -40,75 -5,80 -20,96" fill="#fff6c8"/>
+        </g>
+      </svg>
+    </div>
+    <div class="chambers" id="chambers"></div>
+    <div class="gun-result" id="gunResult"></div>
+  </div>
+  <div class="whiteflash" id="whiteflash"></div>
+</div>
+
+<!-- ============ Spielende ============ -->
+<div id="over" class="overlay">
+  <div class="poster">
+    <div class="crown">👑</div>
+    <div class="over-avatar" id="overAvatar"></div>
+    <h1 class="title small" id="overTitle"></h1>
+    <p class="sub">ist der Lügenbaron</p>
+    <table class="score" id="score"></table>
+    <button class="btn brass big" id="againBtn">🥃 Noch eine Partie</button>
+  </div>
+</div>
+
+<!-- ============ Saloon ============ -->
+<header class="top">
+  <div class="logo">🤠 Lügen<span>baron</span></div>
+  <div class="table-banner" id="tableBanner">
+    <small>Tischkarte</small>
+    <div id="tableCard">–</div>
+  </div>
+  <div class="top-right">
+    <span id="roundInfo"></span>
+    <button class="btn small" id="soundBtn" title="Ton an/aus">🔊</button>
+  </div>
+</header>
+
+<main class="saloon">
+  <section class="table-zone">
+    <div class="table" id="table">
+      <div class="felt">
+        <div class="felt-emblem" id="feltEmblem"></div>
+        <div class="pile" id="pile"></div>
+        <div class="claim" id="claim"></div>
+        <div class="reveal" id="reveal"></div>
+        <div class="stamp" id="stamp">LÜGNER!</div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div>
+    <div id="seats"></div>
+  </section>
+
+  <aside class="side">
+    <h3>📜 Saloon-Geflüster</h3>
+    <div id="log"></div>
+    <div class="chat"><input id="chatIn" placeholder="Sag was…" maxlength="200"><button class="btn small" id="chatBtn">➤</button></div>
+  </aside>
+</main>
+
+<footer class="hand-zone">
+  <div class="turn-info" id="turnInfo"></div>
+  <div class="hand" id="hand"></div>
+  <div class="hand-actions">
+    <button class="btn brass" id="playBtn" disabled>Karten legen</button>
+    <button class="btn liar" id="callBtn" disabled>LÜGNER!</button>
+  </div>
+</footer>
+
+<div id="toasts"></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
