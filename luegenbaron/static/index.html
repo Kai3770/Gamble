@@ -18,6 +18,7 @@
     <p class="sub">Bluffen · Zweifeln · Abdrücken</p>
     <input id="nameIn" placeholder="Dein Name" maxlength="16" autocomplete="off">
     <div class="avatar-pick" id="avatarPick"></div>
+    <div class="pick-title"></div>
     <button class="btn brass big" id="joinBtn">Saloon betreten</button>
   </div>
 </div>
@@ -55,7 +56,7 @@
   <div class="gun-scene">
     <div class="gun-title" id="gunTitle"></div>
     <div class="gun-stage">
-      <div class="victim" id="victim">🤠</div>
+      <div class="victim" id="victim"></div>
       <svg class="revolver" id="revolver" viewBox="0 0 420 220" aria-hidden="true">
         <defs>
           <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
@@ -103,6 +104,8 @@
     <div class="gun-result" id="gunResult"></div>
   </div>
   <div class="whiteflash" id="whiteflash"></div>
+  <div class="crack" id="crack"></div>
+  <div id="smoke"></div>
 </div>
 
 <!-- ============ Spielende ============ -->
@@ -132,6 +135,10 @@
 
 <main class="saloon">
   <section class="table-zone">
+    <div class="backdrop" id="backdrop"></div>
+    <div class="lightcone"></div>
+    <canvas id="dust"></canvas>
+    <div class="lamp" id="lamp"></div>
     <div class="table" id="table">
       <div class="felt">
         <div class="felt-emblem" id="feltEmblem"></div>
@@ -163,6 +170,7 @@
 
 <div id="toasts"></div>
 </div>
+<script src="/static/art.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

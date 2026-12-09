@@ -90,16 +90,26 @@ const SFX = {
   turn: () => { tone(660, .12, 'sine', .15); setTimeout(() => tone(990, .18, 'sine', .15), 130); },
   win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, .3, 'triangle', .2), i * 140)),
   gasp: () => tone(300, .5, 'sawtooth', .05, 180),
+  heart: () => { tone(55, .16, 'sine', .9, 40); setTimeout(() => tone(50, .2, 'sine', .7, 35), 190); },
 };
 
 /* =========================================================== Karten */
 function cardFace(s) {
   const c = el('div', 'card ' + s);
-  const info = SUIT[s];
-  c.append(el('div', 'c-tl', info.icon), el('div', 'c-mid', info.icon), el('div', 'c-name', info.name), el('div', 'c-br', info.icon));
+  c.innerHTML = cardSVG(s);   // eigene SVG-Grafik aus art.js
   return c;
 }
-const cardBack = () => el('div', 'cb');
+function cardBack() {
+  const c = el('div', 'cb');
+  c.innerHTML = cardBackSVG();
+  return c;
+}
+function setPortrait(node, av, mood) {
+  const key = av + mood;
+  if (node.dataset.key === key) return;
+  node.dataset.key = key;
+  node.innerHTML = portrait(av, mood);
+}
 
 /* =========================================================== Sitzplätze */
 function seatOrder(players) {
@@ -122,7 +132,9 @@ function renderSeats(s) {
       st = el('div', 'seat');
       st.dataset.name = p.name;
       const ring = el('div', 'av-ring');
-      ring.append(el('div', 'av'));
+      const avEl = el('div', 'av');
+      avEl.style.setProperty('--blink', (Math.random() * 4).toFixed(2) + 's');
+      ring.append(avEl);
       const info = el('div', 'info');
       info.append(el('div', 'mini-cards'), el('div', 'dots'));
       st.append(ring, el('div', 'nm'), info);
@@ -131,7 +143,10 @@ function renderSeats(s) {
     const ang = (90 + i * 360 / n) * Math.PI / 180;
     st.style.left = (50 + 45 * Math.cos(ang)) + '%';
     st.style.top = (48 + 36 * Math.sin(ang)) + '%';
-    st.querySelector('.av').textContent = p.avatar;
+    const scared = s.reveal && s.reveal.loser === p.name && revealShown && p.alive;
+    const mood = !p.alive ? 'dead' : scared ? 'scared' : (s.phase === 'over' && s.winner === p.name) ? 'happy' : 'neutral';
+    setPortrait(st.querySelector('.av'), p.avatar, mood);
+    st.title = (CHARACTERS[p.avatar] || {}).title || '';
     st.querySelector('.nm').textContent = p.name + (p.wins ? ` · ${p.wins}🏆` : '');
     st.classList.toggle('me', p.name === me);
     st.classList.toggle('dead', !p.alive);
@@ -240,8 +255,13 @@ async function doShot(s) {
   const ov = $('gun'), rev = $('revolver'), vic = $('victim'), res = $('gunResult');
   ov.classList.remove('bloody');
   rev.className.baseVal = 'revolver';
+  const av = p ? p.avatar : '🤠';
   vic.className = 'victim sweat';
-  vic.textContent = p ? p.avatar : '🤠';
+  vic.innerHTML = portrait(av, 'scared');
+  const scene = document.querySelector('.gun-scene');
+  scene.classList.remove('tense');
+  $('crack').classList.remove('show');
+  $('smoke').innerHTML = '';
   res.className = 'gun-result'; res.textContent = '';
   $('gunTitle').textContent = sh.name === me ? 'Du musst abdrücken…' : `${sh.name} muss abdrücken…`;
   const ch = $('chambers'); ch.innerHTML = '';
@@ -259,7 +279,11 @@ async function doShot(s) {
   rev.classList.add('cocked');
   SFX.cock();
   ch.children[sh.pull - 1].classList.add('now');
-  await sleep(1000);
+  scene.classList.add('tense');
+  SFX.heart();
+  await sleep(620);
+  SFX.heart();
+  await sleep(620);
   rev.classList.remove('cocked');
   rev.classList.add('fired');
   if (sh.dead) {
@@ -273,18 +297,61 @@ async function doShot(s) {
     res.classList.add('bang');
     ch.children[sh.pull - 1].classList.add('bullet');
     vic.className = 'victim down';
+    vic.innerHTML = portrait(av, 'dead');
+    puffSmoke();
+    const vr = vic.getBoundingClientRect();
+    $('crack').innerHTML = crackSVG(Math.round(vr.left + vr.width * .55), Math.round(vr.top + vr.height * .4));
+    $('crack').classList.add('show');
   } else {
     SFX.click();
     res.textContent = '*klick*';
     res.classList.add('click');
     vic.className = 'victim relief';
+    vic.innerHTML = portrait(av, 'happy');
+    puffSmoke(2);
   }
   await sleep(1700);
+  scene.classList.remove('tense');
+  $('crack').classList.remove('show');
   document.querySelector('.gun-scene').classList.remove('shaking');
   document.querySelector('.saloon').classList.remove('shaking');
   ov.classList.remove('show');
   gunBusy = false;
   if (S) render(S);
+}
+
+function puffSmoke(n = 6) {
+  const box = $('smoke');
+  const m = $('revolver').getBoundingClientRect();
+  for (let i = 0; i < n; i++) {
+    const p = el('div', 'puff');
+    p.style.left = (m.left + m.width * .02) + 'px';
+    p.style.top = (m.top + m.height * .3) + 'px';
+    p.style.setProperty('--dx', (-40 - Math.random() * 80) + 'px');
+    p.style.setProperty('--dy', (-60 - Math.random() * 90) + 'px');
+    p.style.animationDelay = (i * .08) + 's';
+    box.append(p);
+  }
+}
+
+/* =========================================================== Staub im Lichtkegel */
+const dust = { c: null, ctx: null, p: [] };
+function dustLoop() {
+  const c = dust.c;
+  const W = c.clientWidth, H = c.clientHeight;
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const g = dust.ctx;
+  g.clearRect(0, 0, W, H);
+  while (dust.p.length < 70) dust.p.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8, v: .00015 + Math.random() * .0004, ph: Math.random() * 6 });
+  const t = performance.now() / 1000;
+  for (const q of dust.p) {
+    q.y -= q.v; q.x += Math.sin(t * .5 + q.ph) * .0003;
+    if (q.y < 0) { q.y = 1; q.x = Math.random(); }
+    const inCone = Math.max(0, 1 - Math.abs(q.x - .5) / (.12 + q.y * .3));
+    g.fillStyle = `rgba(255, 225, 160, ${(.08 + inCone * .55) * (.6 + .4 * Math.sin(t * 2 + q.ph))})`;
+    g.beginPath(); g.arc(q.x * W, q.y * H, q.r, 0, Math.PI * 2); g.fill();
+  }
+  requestAnimationFrame(dustLoop);
 }
 
 /* =========================================================== Hand */
@@ -341,7 +408,10 @@ function render(s) {
     const ul = $('lobbyList'); ul.innerHTML = '';
     s.lobby.forEach((p, i) => {
       const li = el('li');
-      li.append((p.name === me ? '⭐ ' : '') + p.avatar + ' ' + p.name);
+      const pic = el('span', 'mini-portrait'); pic.innerHTML = portrait(p.avatar);
+      const nm = el('span', 'lname', (p.name === me ? '⭐ ' : '') + p.name);
+      const who = el('span', 'who'); who.append(pic, nm);
+      li.append(who);
       li.append(el('small', '', i >= s.max_seats ? 'Zuschauer' : (p.wins ? `${p.wins}🏆` : '')));
       ul.append(li);
     });
@@ -352,12 +422,14 @@ function render(s) {
   }
   if (s.phase === 'over') {
     const w = s.players.find(p => p.name === s.winner);
-    $('overAvatar').textContent = w ? w.avatar : '🤠';
+    $('overAvatar').innerHTML = portrait(w ? w.avatar : '🤠', 'happy');
     $('overTitle').textContent = s.winner || 'Niemand';
     const sc = $('score'); sc.innerHTML = '';
     [...(s.players.length ? s.players : s.lobby)].sort((a, b) => b.wins - a.wins).forEach(p => {
       const tr = el('tr');
-      tr.append(el('td', '', p.avatar + ' ' + p.name), el('td', '', p.wins + ' 🏆'));
+      const td = el('td'); const pic = el('span', 'mini-portrait'); pic.innerHTML = portrait(p.avatar);
+      td.append(pic, ' ' + p.name);
+      tr.append(td, el('td', '', p.wins + ' 🏆'));
       sc.append(tr);
     });
   }
@@ -503,11 +575,15 @@ function buildAvatarPickers() {
   [['avatarPick', false], ['avatarPick2', true]].forEach(([id, live]) => {
     const box = $(id); box.innerHTML = '';
     AVATARS.forEach(a => {
-      const b = el('button', a === myAvatar ? 'on' : '', a);
+      const b = el('button', a === myAvatar ? 'on' : '');
+      b.innerHTML = portrait(a);
+      b.dataset.av = a;
+      b.title = CHARACTERS[a].title;
       b.type = 'button';
       b.onclick = () => {
         myAvatar = a; localStorage.setItem('lb_avatar', a);
-        document.querySelectorAll('.avatar-pick button').forEach(x => x.classList.toggle('on', x.textContent === a));
+        document.querySelectorAll('.avatar-pick button').forEach(x => x.classList.toggle('on', x.dataset.av === a));
+        document.querySelectorAll('.pick-title').forEach(x => { x.textContent = CHARACTERS[a].title; });
         if (live && joined) act('avatar', { avatar: a });
       };
       box.append(b);
@@ -558,6 +634,11 @@ document.addEventListener('pointerdown', () => { if (soundOn) ac(); }, { once: t
 
 /* =========================================================== Start */
 buildAvatarPickers();
+document.querySelectorAll('.pick-title').forEach(x => { x.textContent = (CHARACTERS[myAvatar] || CHARACTERS['🤠']).title; });
+$('backdrop').innerHTML = backdropSVG();
+$('lamp').innerHTML = lampSVG();
+dust.c = $('dust'); dust.ctx = dust.c.getContext('2d');
+requestAnimationFrame(dustLoop);
 if (me) $('nameIn').value = me;
 if (me && token) { joined = true; $('join').classList.remove('show'); refresh(); }
 setInterval(refresh, 400);

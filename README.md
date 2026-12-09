@@ -86,7 +86,8 @@ python3 luegenbaron/luegenbaron.py        # Port 8081
 
 - 30 Sekunden pro Zug, danach spielt der Wirt eine zufällige Karte für dich.
 - Tastatur: **Enter** = Karten legen, **L** = Lügner!
-- Animationen: fliegende Karten, LÜGNER-Stempel, Aufdecken mit 3D-Flip, Revolver-Szene mit drehender Trommel, Mündungsfeuer und Bildschirmwackeln.
+- Eigene SVG-Grafik (`luegenbaron/static/art.js`): 12 Wildwest-Figuren mit Blinzeln, Angst- und Todesgesicht, illustrierte Karten, Saloon-Rückwand mit Flaschenregalen, flackernde Hängelampe mit Lichtkegel und Staub, 3D-gekippter Tisch.
+- Animationen: fliegende Karten, LÜGNER-Stempel, Aufdecken mit 3D-Flip, Revolver-Szene mit Herzschlag, Zoom, drehender Trommel, Mündungsfeuer, Rauch, Glasbruch und Bildschirmwackeln.
 - Sound wird direkt im Browser erzeugt, es braucht keine Audiodateien (🔊 oben rechts).
 - Jeder Spieler bekommt beim Beitreten ein geheimes Token, damit niemand fremde Karten abfragen kann.
 - Wer nach Partiebeginn dazukommt, schaut zu und spielt ab der nächsten Partie mit.

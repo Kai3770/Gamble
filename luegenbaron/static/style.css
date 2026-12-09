@@ -341,3 +341,95 @@ input:focus { border-color: var(--brass); }
 #toasts { position: fixed; bottom: 170px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .toast { background: #3a0c08; border: 1px solid var(--red); padding: 9px 18px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .flying { position: fixed; z-index: 40; pointer-events: none; }
+
+/* ==========================================================================
+   Grafik-Upgrade: SVG-Figuren, illustrierte Karten, Saloon-Kulisse
+   ========================================================================== */
+/* ---------- Kulisse ---------- */
+.backdrop {
+  position: absolute; left: 0; right: 0; top: 0; height: 42%; opacity: .55; filter: blur(.6px) saturate(.85);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent);
+  pointer-events: none;
+}
+.backdrop svg { width: 100%; height: 100%; display: block; }
+.lamp { position: absolute; left: 50%; top: -6px; width: 120px; margin-left: -60px; z-index: 6; pointer-events: none; transform-origin: 50% 0; animation: sway 7s ease-in-out infinite; }
+.lamp svg { width: 100%; display: block; }
+.lamp .bulb { animation: flicker 4s infinite; }
+@keyframes sway { 50% { transform: rotate(1.5deg); } }
+.lightcone {
+  position: absolute; left: 50%; top: 60px; width: 900px; height: 85%; margin-left: -450px; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse 50% 100% at 50% 0%, rgba(255, 214, 140, .28), rgba(255, 190, 100, .08) 55%, transparent 75%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  mix-blend-mode: screen; animation: flicker 4s infinite;
+}
+@keyframes flicker { 0%, 100% { opacity: 1; } 42% { opacity: 1; } 43% { opacity: .75; } 44% { opacity: 1; } 71% { opacity: .9; } 72% { opacity: .7; } 73% { opacity: 1; } }
+#dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 7; }
+
+/* ---------- Tisch in 3D ---------- */
+.table {
+  z-index: 2; transform: perspective(1400px) rotateX(24deg); transform-origin: 50% 60%;
+  background:
+    repeating-radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.0) 0 6px, rgba(0,0,0,.12) 7px 8px),
+    linear-gradient(145deg, #7a4320, #2e170a);
+  box-shadow: 0 50px 80px rgba(0,0,0,.8), inset 0 3px 2px rgba(255,220,160,.35), inset 0 -10px 18px rgba(0,0,0,.7);
+}
+.felt {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 30%, #a83030, var(--felt) 45%, #350a0a 100%);
+}
+.felt-emblem { opacity: .13; font-size: 150px; }
+#seats { z-index: 8; }
+
+/* ---------- Karten mit SVG ---------- */
+.card, .cb { background: none !important; border: none !important; padding: 0; }
+.card svg, .cb svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 5px rgba(0,0,0,.45)); }
+.cb::before { content: none; }
+.hand .card { width: 88px; height: 125px; box-shadow: none; }
+.hand .card.sel svg { filter: drop-shadow(0 0 6px #ffd36b) drop-shadow(0 10px 14px rgba(0,0,0,.6)); }
+.hand .card.sel { box-shadow: none; }
+.flip { width: 80px; height: 113px; }
+.flip.good .card { box-shadow: none; } .flip.bad .card { box-shadow: none; }
+.flip.good .card svg { filter: drop-shadow(0 0 10px var(--green)) drop-shadow(0 0 3px var(--green)); }
+.flip.bad .card svg { filter: drop-shadow(0 0 10px var(--red)) drop-shadow(0 0 3px var(--red)); }
+.flip.bad::after { content: "✗"; position: absolute; margin: -10px 0 0 58px; font-size: 26px; font-weight: 900; color: var(--red); text-shadow: 0 0 6px #000; }
+.flip { position: relative; }
+
+/* ---------- Figuren ---------- */
+.portrait { width: 100%; height: 100%; display: block; }
+.portrait .eye { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; animation-delay: var(--blink, 0s); }
+@keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.portrait .sweat { animation: sweat 1s infinite; }
+@keyframes sweat { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(8px); opacity: 0; } }
+.seat .av-ring { width: 96px; height: 96px; padding: 4px; background: conic-gradient(var(--brass) calc(var(--p, 0) * 1%), #3a2414 0); box-shadow: 0 8px 18px rgba(0,0,0,.6); }
+.seat .av { font-size: 0; background: none; padding: 0; overflow: hidden; box-shadow: inset 0 0 0 3px #c9963a, 0 0 0 2px #2a1608; }
+.seat.dead .av { transform: none; filter: grayscale(1) brightness(.55); }
+.seat .nm {
+  background: linear-gradient(180deg, #6a4020, #3c2210); border: 1px solid #c9963a; border-radius: 4px; padding: 2px 12px;
+  font-family: "Rockwell", "Georgia", serif; box-shadow: 0 3px 6px rgba(0,0,0,.5);
+}
+.mini-portrait { display: inline-block; width: 28px; height: 28px; vertical-align: middle; margin-right: 6px; }
+.lobby-list .who { display: flex; align-items: center; }
+.score td .mini-portrait { width: 24px; height: 24px; }
+.avatar-pick button { padding: 3px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+.avatar-pick button svg { width: 100%; height: 100%; }
+.avatar-pick button.on { border-color: #5a1a0a; box-shadow: 0 0 0 2px #e0b25a; transform: scale(1.08); }
+.avatar-pick.compact button { padding: 1px; }
+.pick-title { font-family: "Rockwell", "Georgia", serif; font-weight: 900; color: #5a1a0a; min-height: 20px; }
+.over-avatar { width: 150px; height: 150px; margin: 0 auto; }
+
+/* ---------- Revolver-Szene ---------- */
+.gun-scene { transition: transform 1.2s cubic-bezier(.3,0,.3,1); }
+.gun-scene.tense { transform: scale(1.1); }
+.victim { width: 190px; height: 190px; border-radius: 50%; box-shadow: 0 0 0 5px #c9963a, 0 20px 40px rgba(0,0,0,.7); overflow: hidden; }
+.victim.down { transform: rotate(-25deg) translate(-20px, 30px); filter: grayscale(1) brightness(.6); }
+.crack { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 3; }
+.crack.show { opacity: 1; animation: crackin .15s; }
+@keyframes crackin { from { transform: scale(1.2); opacity: 0; } }
+#smoke { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+.puff {
+  position: fixed; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(220,220,220,.55), rgba(200,200,200,0) 70%);
+  animation: puff 2s ease-out forwards;
+}
+@keyframes puff { from { transform: translate(0,0) scale(.3); opacity: .9; } to { transform: translate(var(--dx), var(--dy)) scale(2.8); opacity: 0; } }
