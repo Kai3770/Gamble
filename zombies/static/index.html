@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blutnacht</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧟</text></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div id="waveBox"><small>WELLE</small><b id="waveNo">0</b></div>
+    <div id="leftBox"><span id="zLeft">0</span> 🧟</div>
+  </div>
+  <div id="team"></div>
+  <div id="feed"></div>
+  <canvas id="minimap" width="224" height="160"></canvas>
+  <div id="banner"></div>
+  <div id="subBanner"></div>
+  <div class="hud-bottom-left">
+    <div class="hpwrap"><div id="hpFill"></div><div id="hpGhost"></div><span id="hpText"></span></div>
+    <div class="abil">
+      <div id="abilIcon" class="abil-icon"><span id="abilKey">Q</span><div id="abilCd"></div></div>
+      <div><b id="abilName"></b><small id="abilState"></small></div>
+      <div class="gren" id="gren" title="Granaten (G)"></div>
+    </div>
+  </div>
+  <div class="hud-bottom-right">
+    <div id="wName"></div>
+    <div class="ammo"><b id="ammoMag">0</b><span id="ammoRes"></span></div>
+    <div class="reload"><div id="reloadFill"></div></div>
+    <div id="slots"></div>
+  </div>
+  <div id="downBox" class="hidden"><b>DU BIST GEFALLEN</b><span id="downText"></span><div class="bar"><div id="downFill"></div></div></div>
+  <div id="spectate" class="hidden"></div>
+  <div id="chatLog"></div>
+  <input id="chatIn" class="hidden" maxlength="160" placeholder="Nachricht… (Enter)">
+  <div id="scoreboard" class="hidden"></div>
+</div>
+<div id="vignette"></div>
+<div id="lowhp"></div>
+
+<!-- ============ Anmeldung ============ -->
+<div id="login" class="screen show">
+  <div class="login-box">
+    <h1 class="logo">BLUT<span>NACHT</span></h1>
+    <p class="tag">Überlebt die Nacht. Gemeinsam.</p>
+    <input id="nameIn" maxlength="16" placeholder="Dein Name" autocomplete="off">
+    <button class="btn red big" id="loginBtn">Eintreten</button>
+    <p class="err" id="loginErr"></p>
+  </div>
+</div>
+
+<!-- ============ Lobby ============ -->
+<div id="lobby" class="screen">
+  <header class="lobby-head">
+    <h1 class="logo small">BLUT<span>NACHT</span></h1>
+    <div class="me">
+      <div class="lvl" id="meLvl">1</div>
+      <div class="me-info"><b id="meName"></b><div class="xpbar"><div id="xpFill"></div></div><small id="xpText"></small></div>
+      <div class="cash" id="meCash">0 $</div>
+    </div>
+  </header>
+  <div class="lobby-grid">
+    <section class="panel">
+      <h2>Klasse</h2>
+      <div id="classes" class="classes"></div>
+      <h2>Waffenkammer</h2>
+      <div id="armory" class="armory"></div>
+    </section>
+    <section class="panel side">
+      <div id="results" class="results hidden"></div>
+      <h2>Überlebende <span id="teamCount"></span></h2>
+      <ul id="lobbyTeam" class="lobby-team"></ul>
+      <div class="lobby-actions">
+        <button class="btn green big" id="readyBtn">Bereit</button>
+        <button class="btn" id="startBtn">Sofort starten</button>
+      </div>
+      <p class="hint">Die Partie startet, wenn alle bereit sind.</p>
+      <h2>Steuerung</h2>
+      <table class="keys">
+        <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Laufen</td></tr>
+        <tr><td><kbd>Maus</kbd></td><td>Zielen &amp; schießen</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Nachladen</td></tr>
+        <tr><td><kbd>Q</kbd> / <kbd>Leertaste</kbd></td><td>Klassenfähigkeit</td></tr>
+        <tr><td><kbd>G</kbd></td><td>Granate zum Mauszeiger</td></tr>
+        <tr><td><kbd>1</kbd> <kbd>2</kbd> / Mausrad</td><td>Waffe wechseln</td></tr>
+        <tr><td><kbd>Tab</kbd></td><td>Punktetabelle</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Chat</td></tr>
+        <tr><td>Bei Gefallenen stehen</td><td>Wiederbeleben</td></tr>
+      </table>
+      <div class="lobby-chat"><div id="lobbyChat"></div><input id="lobbyChatIn" maxlength="160" placeholder="Chat…"></div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ Ergebnis (im Spiel) ============ -->
+<div id="over" class="screen">
+  <div class="over-box">
+    <h1 class="logo">ÜBERRANNT</h1>
+    <p id="overReason"></p>
+    <div id="overTable"></div>
+    <p class="hint" id="overLeft"></p>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<button id="muteBtn" title="Ton an/aus">🔊</button>
+
+<script src="/static/audio.js"></script>
+<script src="/static/draw.js"></script>
+<script src="/static/game.js"></script>
+</body>
+</html>

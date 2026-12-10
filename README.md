@@ -6,6 +6,7 @@ Zwei Multiplayer-Spiele, nur mit Python-Standardbibliothek. Gespielt wird im Bro
 |---|---|---|
 | 🎰 **Pleite & Partner** – Koop-Casino gegen den Schuldenberg | `python3 pleite_und_partner.py` | 8080 |
 | 🤠 **Lügenbaron** – Bluff-Kartenspiel mit Revolver-Roulette | `python3 luegenbaron/luegenbaron.py` | 8081 |
+| 🧟 **Blutnacht** – Koop-Zombie-Shooter, 1–8 Spieler, Echtzeit | `python3 zombies/blutnacht.py` | 8082 |
 
 Beide können gleichzeitig laufen.
 
@@ -91,3 +92,25 @@ python3 luegenbaron/luegenbaron.py        # Port 8081
 - Sound wird direkt im Browser erzeugt, es braucht keine Audiodateien (🔊 oben rechts).
 - Jeder Spieler bekommt beim Beitreten ein geheimes Token, damit niemand fremde Karten abfragen kann.
 - Wer nach Partiebeginn dazukommt, schaut zu und spielt ab der nächsten Partie mit.
+
+
+---
+
+# 🧟 Blutnacht
+
+Top-down-Koop-Shooter für 1–8 Spieler im Firmennetz. Eine Stadt bei Nacht, Welle um Welle Untote. Nur Python-Standardbibliothek, Echtzeit über selbst geschriebene WebSockets (30 Ticks/s).
+
+```bash
+python3 zombies/blutnacht.py        # Port 8082
+```
+Dann im Browser `http://<IP-des-Hosts>:8082` öffnen. Der Fortschritt wird in `zombies/profiles.json` gespeichert. Dein Name ist per Token an deinen Browser gebunden.
+
+**Steuerung:** WASD laufen · Maus zielen/schießen · R nachladen · Q/Leertaste Fähigkeit · G Granate · 1/2/Mausrad Waffe · Tab Punkte · Enter Chat
+
+**Klassen:** Sturmsoldat (Adrenalin), Panzer (Bollwerk-Schockwelle), Sanitäter (Heilwelle, belebt wieder), Techniker (Geschützturm)
+
+**Waffen** (kaufen und bis ★★★★★ aufrüsten mit verdientem Geld, freigeschaltet über Level): Pistole, Maschinenpistole, Schrotflinte, Sturmgewehr, Flammenwerfer, Präzisionsgewehr, Granatwerfer, Minigun
+
+**Zombies:** Schlurfer, Renner, Spucker (Säure), Platzer (explodiert), Brocken und alle 5 Wellen der Boss *Der Schlachter*, der auf euch zustürmt.
+
+Wer fällt, hat 25 s zum Verbluten. Ein Teamkollege muss kurz daneben stehen, um ihn wiederzubeleben. Tote kommen zur nächsten Welle zurück. Fallen alle, ist die Nacht vorbei. XP, Geld, Kills und die beste Welle bleiben im Profil.
